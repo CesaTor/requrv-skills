@@ -2,7 +2,7 @@
 // Il formato è quello che catalog-data.ts dell'app già legge per i plugin:
 // { name, tier, identifier, description, overview, category, capabilities, commands,
 //   platforms, maintainer, repo, docsUrl, version, addedAt, updatedAt }
-import { readdirSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const ROOT = new URL('..', import.meta.url).pathname
@@ -82,8 +82,9 @@ function validate(rows) {
   return errors
 }
 
-const rows = readdirSync(CATALOG)
-  .filter(f => f.endsWith('.yaml'))
+// Un catalogo vuoto è legittimo: nessuna voce da offrire, e la vetrina resta vuota.
+const files = existsSync(CATALOG) ? readdirSync(CATALOG).filter(f => f.endsWith('.yaml')) : []
+const rows = files
   .map(file => {
     const text = readFileSync(join(CATALOG, file), 'utf8')
     return { id: file.replace(/\.yaml$/, ''), data: parseYaml(text), text }
